@@ -1,0 +1,137 @@
+#include <stdio.h>
+#include <string.h>
+#include <ctype.h>
+
+void caesarEncrypt(char text[], int key){
+    for(int i=0; text[i] != '\0'; i++){
+        if(isalpha(text[i])){
+            char base = islower(text[i]) ? 'a' : 'A';
+            text[i] = (text[i] - base + key) % 26 + base;
+        }
+    }
+}
+
+void caesarDecrypt(char text[], int key){
+    for(int i=0; text[i] != '\0'; i++){
+        if(isalpha(text[i])){
+            char base = islower(text[i]) ? 'a' : 'A';
+            text[i] = (text[i] - base - key + 26) % 26 + base;
+        }
+    }
+}
+
+void railFenceEncrypt(char text[], int key){
+    int len = strlen(text);
+    char rail[key][len];
+
+    for(int i=0;i<key;i++)
+        for(int j=0;j<len;j++)
+            rail[i][j]='\n';
+
+    int row=0, dir_down=0;
+
+    for(int i=0;i<len;i++){
+        if(row==0 || row==key-1)
+            dir_down=!dir_down;
+
+        rail[row][i]=text[i];
+        row += dir_down?1:-1;
+    }
+
+    printf("Ciphertext: ");
+    for(int i=0;i<key;i++)
+        for(int j=0;j<len;j++)
+            if(rail[i][j]!='\n')
+                printf("%c",rail[i][j]);
+    printf("\n");
+}
+
+void railFenceDecrypt(char cipher[], int key){
+    int len=strlen(cipher);
+    char rail[key][len];
+
+    for(int i=0;i<key;i++)
+        for(int j=0;j<len;j++)
+            rail[i][j]='\n';
+
+    int row=0,dir_down;
+
+    for(int i=0;i<len;i++){
+        if(row==0) dir_down=1;
+        if(row==key-1) dir_down=0;
+
+        rail[row][i]='*';
+        row += dir_down?1:-1;
+    }
+
+    int index=0;
+    for(int i=0;i<key;i++)
+        for(int j=0;j<len;j++)
+            if(rail[i][j]=='*' && index<len)
+                rail[i][j]=cipher[index++];
+
+    row=0;
+    printf("Plaintext: ");
+    for(int i=0;i<len;i++){
+        if(row==0) dir_down=1;
+        if(row==key-1) dir_down=0;
+
+        printf("%c",rail[row][i]);
+        row += dir_down?1:-1;
+    }
+    printf("\n");
+}
+
+// ===== MAIN PROGRAM =====
+int main(){
+    int choice, method, key;
+    char text[100];
+
+    while(1){
+        printf("\n=== PROGRAM KRIPTOGRAFI ===\n");
+        printf("1. Caesar Cipher\n");
+        printf("2. Rail Fence Cipher\n");
+        printf("3. Keluar\n");
+        printf("Pilih metode: ");
+        scanf("%d",&method);
+        getchar();
+
+        if(method==3)
+            break;
+
+        printf("1. Enkripsi\n");
+        printf("2. Dekripsi\n");
+        printf("Pilih proses: ");
+        scanf("%d",&choice);
+        getchar();
+
+        printf("Masukkan teks: ");
+        fgets(text,100,stdin);
+        text[strcspn(text,"\n")] = 0;
+
+        printf("Masukkan kunci: ");
+        scanf("%d",&key);
+
+        if(method==1){ // Caesar
+            if(choice==1){
+                caesarEncrypt(text,key);
+                printf("Ciphertext: %s\n",text);
+            }
+            else{
+                caesarDecrypt(text,key);
+                printf("Plaintext: %s\n",text);
+            }
+        }
+
+        else if(method==2){ // Rail Fence
+            if(choice==1){
+                railFenceEncrypt(text,key);
+            }
+            else{
+                railFenceDecrypt(text,key);
+            }
+        }
+    }
+
+    return 0;
+}
